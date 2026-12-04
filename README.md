@@ -104,6 +104,7 @@ Obs: A API ficará disponível em http://127.0.0.1:8000/api/ e o painel administ
 - **`405 Method Not Allowed`:** Verbo HTTP não suportado na rota solicitada.
 - **`409 Conflict`:** Tentativa de executar `fechar_negocio` em um imóvel cujo status já é `fechado`.
 
+
 #### Exemplos de Requisição e Resposta (JSON) para Cada VerboExemplos de Requisição e Resposta (JSON) para Cada Verbo
 
 ## Exemplos de Requisição e Resposta (JSON)
@@ -275,6 +276,73 @@ Requisição: sem corpo (Body vazio).
 
 Resposta (204 No Content): sem corpo na resposta.
 
+## Exemplos de Situações de Erro
+
+#### 1. Dados inválidos na validação (`400 Bad Request` — `POST /api/imoveis/`)
+Ocorre quando algum campo viola as validações do serializer (por exemplo, `preco` ou `area_m2` menor/igual a `0` ou `quartos` negativo).
+
+**Requisição:**
+```json
+{
+  "titulo": "Casa Jardim",
+  "tipo": "casa",
+  "finalidade": "venda",
+  "preco": "-10.00",
+  "quartos": -1,
+  "area_m2": "0.00"
+}
+``` 
+
+**Resposta (400 Bad Request):**
+```json
+{
+  "preco": [
+    "O preço deve ser maior que zero."
+  ],
+  "quartos": [
+    "A quantidade de quartos não pode ser negativa."
+  ],
+  "area_m2": [
+    "A área em m² deve ser maior que zero."
+  ]
+}
+```
+
+### 2. Imóvel inexistente (404 Not Found — GET /api/imoveis/99999/)
+Ocorre ao tentar consultar, atualizar, excluir ou fechar negócio de um {id} que não existe na base.
+
+**Requisição: sem corpo (Body vazio) em /api/imoveis/99999/.**
+
+**Resposta (404 Not Found):**
+```json
+{
+  "detail": "Não encontrado."
+}
+```
+
+### 3. Método HTTP não permitido (405 Method Not Allowed — DELETE /api/imoveis/resumo/)
+Ocorre quando um verbo HTTP não aceito pela rota é enviado (por exemplo, DELETE na rota auxiliar /api/imoveis/resumo/, que aceita apenas GET).
+
+**Requisição: sem corpo (Body vazio) com método DELETE em /api/imoveis/resumo/.**
+
+**Resposta (405 Method Not Allowed):**
+```json
+{
+  "detail": "Método \"DELETE\" não permitido."
+}
+```
+
+### 4. Negócio já fechado (409 Conflict — POST /api/imoveis/1/fechar_negocio/)
+Ocorre quando fechar_negocio é chamado novamente em um imóvel que já está com status "fechado".
+
+**Requisição: sem corpo (Body vazio) em /api/imoveis/1/fechar_negocio/.**
+
+**Resposta (409 Conflict):**
+```json
+{
+  "detail": "Este imóvel já está com o negócio fechado."
+}
+```
 
 #### Testes e Coleção Postman
 Finalize referenciando a pasta `postman/` que já está na raiz do projeto (o que também atende ao item de coleção/prints e ao ponto extra da Seção 4.2)
