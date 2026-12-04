@@ -29,8 +29,33 @@ projeto-imobiliaria/
 ├── requirements.txt
 └── README.md
 ```
+## Modelagem e Regras de Negócio
 
-#### Passo a Passo de Instalação e Execução
+A entidade principal da aplicação é o modelo `Imovel` (`imoveis/models.py`), estruturado com os seguintes campos e restrições:
+
+| Campo | Tipo | Obrigatoriedade / Padrão | Descrição e Opções |
+| :--- | :--- | :--- | :--- |
+| `id` | `BigAutoField` | Automático (somente leitura) | Identificador único do imóvel |
+| `titulo` | `CharField(150)` | Obrigatório | Título descritivo do anúncio |
+| `tipo` | `CharField(20)` | Obrigatório | Categoria do imóvel: `casa`, `apartamento` ou `terreno` |
+| `finalidade` | `CharField(20)` | Obrigatório | Modalidade do negócio: `venda` ou `aluguel` |
+| `preco` | `DecimalField(12, 2)` | Obrigatório (`> 0`) | Valor de venda ou locação em reais |
+| `quartos` | `IntegerField` | Obrigatório (`>= 0`) | Quantidade de dormitórios (`0` permitido para terrenos) |
+| `area_m2` | `DecimalField(10, 2)` | Obrigatório (`> 0`) | Área total do imóvel em metros quadrados |
+| `status` | `CharField(20)` | Padrão: `disponivel` | Situação atual: `disponivel`, `negociando` ou `fechado` |
+| `criado_em` | `DateTimeField` | Automático (somente leitura) | Data e hora de cadastro do registro |
+
+### Integridade e Ordenação
+- **Ordenação padrão (`Meta.ordering`):** Os registros são listados do mais recente para o mais antigo (`-criado_em`, seguido por `id`).
+- **Validação em duas camadas:** As regras de domínio (`preco > 0`, `area_m2 > 0` e `quartos >= 0`) são validadas tanto na camada da API (`ImovelSerializer`, retornando `400 Bad Request`) quanto diretamente no banco de dados via `CheckConstraint`.
+- **Encerramento de negócio:** A transição para o status `fechado` por meio da ação `/api/imoveis/{id}/fechar_negocio/` é idempotente em proteção — tentativas repetidas em imóveis já fechados retornam `409 Conflict`.
+
+## Painel Administrativo (Django Admin)
+
+O modelo `Imovel` está registrado em `imoveis/admin.py` (`ImovelAdmin`) para gestão interna via `/admin/`, contando com:
+- **Colunas exibidas (`list_display`):** `id`, `titulo`, `tipo`, `finalidade`, `preco`, `quartos`, `area_m2`, `status` e `criado_em`.
+- **Filtros laterais (`list_filter`):** Filtragem rápida por `tipo`, `finalidade`, `status` e `criado_em`.
+- **Busca textual (`search_fields`):** Pesquisa direta pelo campo `titulo`.
 
 ## Como Instalar e Rodar
 
@@ -82,8 +107,6 @@ python manage.py runserver
 ```
 
 Obs: A API ficará disponível em http://127.0.0.1:8000/api/ e o painel administrativo em http://127.0.0.1:8000/admin/
-
-#### Tabela de Endpoints e Códigos de Status
 
 ## Endpoints da API
 
@@ -346,4 +369,3 @@ Ocorre quando fechar_negocio é chamado novamente em um imóvel que já está co
 Todos os endpoints (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`), filtros por query string, ação `fechar_negocio` (`200` e `409`), rota auxiliar `/api/imoveis/resumo/` e tratamentos de erro (`400`, `404`, `405`) foram validados no **Postman**.
 
 - A coleção de requisições exportada encontra-se na pasta `postman/` deste repositório para importação e execução direta.
-
