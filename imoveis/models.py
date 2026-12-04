@@ -34,6 +34,23 @@ class Imovel(models.Model): # Definindo a classe Imovel que herda de models.Mode
         verbose_name = 'Imóvel'
         verbose_name_plural = 'Imóveis'
         ordering = ['-criado_em', 'id']
+        constraints = [  # Regras garantidas também no banco de dados e no admin.
+            models.CheckConstraint(
+                condition=models.Q(preco__gt=0),
+                name='imovel_preco_maior_que_zero',
+                violation_error_message='O preço deve ser maior que zero.',
+            ),
+            models.CheckConstraint(
+                condition=models.Q(area_m2__gt=0),
+                name='imovel_area_maior_que_zero',
+                violation_error_message='A área em m² deve ser maior que zero.',
+            ),
+            models.CheckConstraint(
+                condition=models.Q(quartos__gte=0),
+                name='imovel_quartos_nao_negativo',
+                violation_error_message='A quantidade de quartos não pode ser negativa.',
+            ),
+        ]
 
     def __str__(self):
         return f"{self.titulo} ({self.get_tipo_display()} - {self.get_status_display()})" #  Definindo o método __str__ para retornar uma representação legível do objeto Imovel, incluindo o título, tipo e status do imóvel.
