@@ -37,8 +37,8 @@ projeto-imobiliaria/
 ### 1. Clonar o repositório e acessar a pasta
 
 ```bash
-git clone https://github.com/Tiagoalves-code/API-REST-team27-imobiliaria.git
-cd API-REST-team27-imobiliaria
+git clone https://github.com/Tiagoalves-code/API-REST-team27-imobiliaria.git projeto-imobiliaria
+cd projeto-imobiliaria
 ```
 
 ### 2. Criar e ativar o ambiente virtual
@@ -103,9 +103,6 @@ Obs: A API ficará disponível em http://127.0.0.1:8000/api/ e o painel administ
 - **`404 Not Found`:** Imóvel não encontrado para o `{id}` informado.
 - **`405 Method Not Allowed`:** Verbo HTTP não suportado na rota solicitada.
 - **`409 Conflict`:** Tentativa de executar `fechar_negocio` em um imóvel cujo status já é `fechado`.
-
-
-#### Exemplos de Requisição e Resposta (JSON) para Cada VerboExemplos de Requisição e Resposta (JSON) para Cada Verbo
 
 ## Exemplos de Requisição e Resposta (JSON)
 
@@ -340,13 +337,9 @@ Ocorre quando fechar_negocio é chamado novamente em um imóvel que já está co
 **Resposta (409 Conflict):**
 ```json
 {
-  "detail": "Este imóvel já está com o negócio fechado."
+  "detail": "O imóvel já está fechado."
 }
 ```
-
-#### Testes e Coleção Postman
-Finalize referenciando a pasta `postman/` que já está na raiz do projeto (o que também atende ao item de coleção/prints e ao ponto extra da Seção 4.2)
-
 
 ## Testes da API (Postman)
 
