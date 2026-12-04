@@ -12,7 +12,7 @@ class Imovel(models.Model): # Definindo a classe Imovel que herda de models.Mode
         ALUGUEL = 'aluguel', 'Aluguel'
 
     class Status(models.TextChoices): # Definindo uma classe interna Status que herda de models.TextChoices para criar opções de escolha para o status do imóvel.
-        DISPONIVEL = 'disponivel', 'Disponivel'
+        DISPONIVEL = 'disponivel', 'Disponível'
         NEGOCIANDO = 'negociando', 'Negociando'
         FECHADO = 'fechado', 'Fechado'
 
