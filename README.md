@@ -37,8 +37,8 @@ projeto-imobiliaria/
 ### 1. Clonar o repositório e acessar a pasta
 
 ```bash
-git clone https://github.com/Tiagoalves-code/API-REST-team27-imobiliaria.git projeto-imobiliaria
-cd projeto-imobiliaria
+git clone https://github.com/Tiagoalves-code/API-REST-team27-imobiliaria.git
+cd API-REST-team27-imobiliaria
 ```
 
 ### 2. Criar e ativar o ambiente virtual
