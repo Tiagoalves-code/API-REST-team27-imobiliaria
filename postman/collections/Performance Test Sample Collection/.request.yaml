@@ -1,0 +1,22 @@
+$kind: http-request
+name: ""
+url: http://127.0.0.1:8000/api/imoveis/
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"titulo\": \"Apartamento Centro\",\r
+
+    \  \"tipo\": \"apartamento\",\r
+
+    \  \"finalidade\": \"venda\",\r
+
+    \  \"preco\": \"450000.00\",\r
+
+    \  \"quartos\": 2,\r
+
+    \  \"area_m2\": \"68.50\"\r
+
+    }\r\n"
+order: 1000
