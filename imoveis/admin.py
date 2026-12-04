@@ -13,6 +13,7 @@ class ImovelAdmin(admin.ModelAdmin):
         "quartos",
         "area_m2",
         "status",
+        "criado_em",
     )
-    list_filter = ("tipo", "finalidade", "status")
+    list_filter = ("tipo", "finalidade", "status", "criado_em")
     search_fields = ("titulo",)
