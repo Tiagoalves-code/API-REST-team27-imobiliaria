@@ -1,6 +1,6 @@
 ﻿from rest_framework import status
 from rest_framework.test import APITestCase
-from .models import Imovel
+from .models import Bairro, Imovel
 
 
 class ImovelAPITests(APITestCase):
@@ -134,6 +134,23 @@ class ImovelAPITests(APITestCase):
         resp_conflito = self.client.post(url_acao)
         self.assertEqual(resp_conflito.status_code, status.HTTP_409_CONFLICT)
         self.assertEqual(resp_conflito.data["detail"], "O imóvel já está fechado.")
+
+        resp_filtro = self.client.get(f"/api/imoveis/?bairro={self.bairro.id}")
+        self.assertEqual(resp_filtro.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(resp_filtro.data), 1)
+
+    def test_criar_imovel_bairro_inexistente_retorna_400(self):
+        dados = {
+            "bairro": 99999,
+            "titulo": "Casa Invalida",
+            "tipo": "casa",
+            "finalidade": "venda",
+            "preco": "350000.00",
+            "quartos": 3,
+            "area_m2": "120.00",
+        }
+        resp = self.client.post("/api/imoveis/", dados, format="json")
+        self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_resumo_imoveis(self):
         Imovel.objects.create(

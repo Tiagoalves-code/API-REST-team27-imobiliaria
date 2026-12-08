@@ -15,6 +15,7 @@ class ImovelSerializer(serializers.ModelSerializer):
             "area_m2",
             "status",
             "criado_em",
+            "bairro",
         ]
         read_only_fields = ["id", "criado_em"]
 
