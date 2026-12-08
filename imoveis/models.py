@@ -1,23 +1,59 @@
-from django.db import models  #Importando o módulo models do Django para criar modelos de banco de dados.    
+from django.db import models
 
-class Imovel(models.Model): # Definindo a classe Imovel que herda de models.Model, representando um modelo de banco de dados para imóveis.
-    
-    class Tipo(models.TextChoices): #  Definindo uma classe interna Tipo que herda de models.TextChoices para criar opções de escolha para o tipo de imóvel.
-        CASA = 'casa', 'Casa'
-        APARTAMENTO = 'apartamento', 'Apartamento'
-        TERRENO = 'terreno', 'Terreno'
 
-    class Finalidade(models.TextChoices): # Definindo uma classe interna Finalidade que herda de models.TextChoices para criar opções de escolha para a finalidade do imóvel.
-        VENDA = 'venda', 'Venda'
-        ALUGUEL = 'aluguel', 'Aluguel'
+class Bairro(models.Model):
+    nome = models.CharField(max_length=100, unique=True)
+    cidade = models.CharField(max_length=100)
+    zona = models.CharField(max_length=50)
+    ativo = models.BooleanField(default=True)
 
     class Status(models.TextChoices): # Definindo uma classe interna Status que herda de models.TextChoices para criar opções de escolha para o status do imóvel.
         DISPONIVEL = 'disponivel', 'Disponível'
         NEGOCIANDO = 'negociando', 'Negociando'
         FECHADO = 'fechado', 'Fechado'
 
-    titulo = models.CharField(max_length=150) 
-    tipo = models.CharField(max_length=20, choices=Tipo.choices) 
+    def __str__(self):
+        return f"{self.nome} - {self.cidade}"
+
+
+class Corretor(models.Model):
+    nome = models.CharField(max_length=150)
+    creci = models.CharField(max_length=30, unique=True)
+    telefone = models.CharField(max_length=20)
+    comissao_percentual = models.DecimalField(max_digits=5, decimal_places=2)
+    ativo = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["nome", "id"]
+        verbose_name = "Corretor"
+        verbose_name_plural = "Corretores"
+
+    def __str__(self):
+        return f"{self.nome} ({self.creci})"
+
+
+class Imovel(models.Model):
+    class Tipo(models.TextChoices):
+        CASA = "casa", "Casa"
+        APARTAMENTO = "apartamento", "Apartamento"
+        TERRENO = "terreno", "Terreno"
+
+    class Finalidade(models.TextChoices):
+        VENDA = "venda", "Venda"
+        ALUGUEL = "aluguel", "Aluguel"
+
+    class Status(models.TextChoices):
+        DISPONIVEL = "disponivel", "Disponível"
+        NEGOCIANDO = "negociando", "Negociando"
+        FECHADO = "fechado", "Fechado"
+
+    bairro = models.ForeignKey(
+        Bairro,
+        on_delete=models.PROTECT,
+        related_name="imoveis",
+    )
+    titulo = models.CharField(max_length=150)
+    tipo = models.CharField(max_length=20, choices=Tipo.choices)
     finalidade = models.CharField(max_length=20, choices=Finalidade.choices)
     preco = models.DecimalField(max_digits=12, decimal_places=2)
     quartos = models.IntegerField()
@@ -53,7 +89,44 @@ class Imovel(models.Model): # Definindo a classe Imovel que herda de models.Mode
         ]
 
     def __str__(self):
-        return f"{self.titulo} ({self.get_tipo_display()} - {self.get_status_display()})" #  Definindo o método __str__ para retornar uma representação legível do objeto Imovel, incluindo o título, tipo e status do imóvel.
+        return f"{self.titulo} ({self.get_tipo_display()} - {self.get_status_display()})"
 
-    
 
+class Visita(models.Model):
+    class Situacao(models.TextChoices):
+        AGENDADA = "agendada", "Agendada"
+        REALIZADA = "realizada", "Realizada"
+        CANCELADA = "cancelada", "Cancelada"
+
+    imovel = models.ForeignKey(
+        Imovel,
+        on_delete=models.CASCADE,
+        related_name="visitas",
+    )
+    corretor = models.ForeignKey(
+        Corretor,
+        on_delete=models.PROTECT,
+        related_name="visitas",
+    )
+    codigo_visita = models.CharField(max_length=30, unique=True)
+    nome_cliente = models.CharField(max_length=150)
+    data_visita = models.DateField()
+    valor_proposta = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        null=True,
+        blank=True,
+    )
+    situacao = models.CharField(
+        max_length=20,
+        choices=Situacao.choices,
+        default=Situacao.AGENDADA,
+    )
+
+    class Meta:
+        ordering = ["-data_visita", "id"]
+        verbose_name = "Visita"
+        verbose_name_plural = "Visitas"
+
+    def __str__(self):
+        return f"{self.codigo_visita} - {self.imovel.titulo} ({self.data_visita})"
