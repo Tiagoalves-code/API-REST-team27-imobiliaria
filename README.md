@@ -112,7 +112,7 @@ Obs: A API ficará disponível em http://127.0.0.1:8000/api/ e o painel administ
 
 | Verbo | Rota | Descrição | Status de Sucesso |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/imoveis/` | Lista todos os imóveis (aceita filtros `?tipo=`, `?finalidade=`, `?quartos_min=`) | `200 OK` |
+| `GET` | `/api/imoveis/` | Lista os imóveis; aceita filtros `?tipo=`, `?finalidade=`, `?quartos_min=` e `?bairro=` | `200 OK` |
 | `POST` | `/api/imoveis/` | Cadastra um novo imóvel | `201 Created` |
 | `GET` | `/api/imoveis/{id}/` | Detalha um imóvel específico pelo ID | `200 OK` |
 | `PUT` | `/api/imoveis/{id}/` | Substitui todos os dados editáveis de um imóvel | `200 OK` |
