@@ -370,3 +370,54 @@ Ocorre quando fechar_negocio é chamado novamente em um imóvel que já está co
 Todos os endpoints (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`), filtros por query string, ação `fechar_negocio` (`200` e `409`), rota auxiliar `/api/imoveis/resumo/` e tratamentos de erro (`400`, `404`, `405`) foram validados no **Postman**.
 
 - A coleção de requisições exportada encontra-se na pasta `postman/` deste repositório para importação e execução direta.
+
+
+## Diagrama Entidade-Relacionamento (ER)
+
+```mermaid
+erDiagram
+    BAIRRO ||--o{ IMOVEL : possui
+    IMOVEL ||--o{ VISITA : recebe
+    CORRETOR ||--o{ VISITA : realiza
+
+    BAIRRO {
+        int id PK
+        string nome UK
+        string cidade
+        string zona
+        boolean ativo
+    }
+
+    IMOVEL {
+        int id PK
+        int bairro_id FK
+        string titulo
+        string tipo
+        string finalidade
+        decimal preco
+        int quartos
+        decimal area_m2
+        string status
+        datetime criado_em
+    }
+
+    CORRETOR {
+        int id PK
+        string nome
+        string creci UK
+        string telefone
+        decimal comissao_percentual
+        boolean ativo
+    }
+
+    VISITA {
+        int id PK
+        int imovel_id FK
+        int corretor_id FK
+        string codigo_visita UK
+        string nome_cliente
+        date data_visita
+        decimal valor_proposta
+        string situacao
+    }
+```
