@@ -44,3 +44,8 @@ for entidade, campos in entidades.items():
         print(f"- {campo}")
 
 print("\nTotal de entidades:", len(entidades))
+print("\nRESUMO DE CAMPOS")
+
+for entidade, campos in entidades.items():
+    quantidade = len(campos)
+    print(f"{entidade}: {quantidade} campos")
