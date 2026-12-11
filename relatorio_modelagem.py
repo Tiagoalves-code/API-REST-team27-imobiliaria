@@ -49,3 +49,22 @@ print("\nRESUMO DE CAMPOS")
 for entidade, campos in entidades.items():
     quantidade = len(campos)
     print(f"{entidade}: {quantidade} campos")
+    print("\nRELACIONAMENTOS DO SISTEMA")
+
+relacionamentos = [
+    "Bairro possui varios imoveis",
+    "Imovel possui varias visitas",
+    "Corretor acompanha varias visitas"
+]
+
+for relacionamento in relacionamentos:
+    print("\nRELACIONAMENTOS DO SISTEMA")
+
+relacionamentos = [
+    "Bairro possui varios imoveis",
+    "Imovel possui varias visitas",
+    "Corretor acompanha varias visitas"
+]
+
+for relacionamento in relacionamentos:
+    print("-", relacionamento)
