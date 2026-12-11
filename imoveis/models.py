@@ -6,13 +6,9 @@ class Bairro(models.Model):
     cidade = models.CharField(max_length=100)
     zona = models.CharField(max_length=50)
     ativo = models.BooleanField(default=True)
-        class Meta:
-        ordering = ["nome", "id"]
 
-    class Status(models.TextChoices): # Definindo uma classe interna Status que herda de models.TextChoices para criar opções de escolha para o status do imóvel.
-        DISPONIVEL = 'disponivel', 'Disponível'
-        NEGOCIANDO = 'negociando', 'Negociando'
-        FECHADO = 'fechado', 'Fechado'
+    class Meta:
+        ordering = ["nome", "id"]
 
     def __str__(self):
         return f"{self.nome} - {self.cidade}"

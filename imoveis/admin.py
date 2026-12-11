@@ -1,5 +1,5 @@
 ﻿from django.contrib import admin
-from .models import Imovel
+from .models import Imovel, Bairro, Corretor, Visita
 
 
 @admin.register(Imovel)
