@@ -6,6 +6,7 @@
 - Tiago Alves Pereira
 - Marcus Vinícius da Silva Lima
 - Italo Francisco Almeida de Oliveira 
+- Kaila Beatriz Silva de Moura
 
 ## Descrição do Problema
 
