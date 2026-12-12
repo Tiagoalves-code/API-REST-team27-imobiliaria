@@ -16,6 +16,7 @@ class ImovelViewSet(viewsets.ModelViewSet):
         tipo = self.request.query_params.get("tipo")
         finalidade = self.request.query_params.get("finalidade")
         quartos_min = self.request.query_params.get("quartos_min")
+        bairro = self.request.query_params.get("bairro")
 
         if tipo:
             queryset = queryset.filter(tipo=tipo)
@@ -24,6 +25,11 @@ class ImovelViewSet(viewsets.ModelViewSet):
         if quartos_min is not None and quartos_min != "":
             try:
                 queryset = queryset.filter(quartos__gte=int(quartos_min))
+            except ValueError:
+                pass
+        if bairro is not None and bairro != "":
+            try:
+                queryset = queryset.filter(bairro_id=int(bairro))
             except ValueError:
                 pass
 
@@ -58,25 +64,3 @@ def resumo_imoveis(request):
         },
         status=status.HTTP_200_OK,
     )
-
-def get_queryset(self):
-    queryset = Imovel.objects.all()
-
-    tipo = self.request.query_params.get("tipo")
-    finalidade = self.request.query_params.get("finalidade")
-    quartos_min = self.request.query_params.get("quartos_min")
-    bairro = self.request.query_params.get("bairro")
-
-    if tipo:
-        queryset = queryset.filter(tipo=tipo)
-    if finalidade:
-        queryset = queryset.filter(finalidade=finalidade)
-    if quartos_min is not None and quartos_min != "":
-        try:
-            queryset = queryset.filter(quartos__gte=int(quartos_min))
-        except ValueError:
-            pass
-    if bairro:
-        queryset = queryset.filter(bairro_id=bairro)
-
-    return queryset
