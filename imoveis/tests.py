@@ -57,6 +57,41 @@ class ImovelAPITests(APITestCase):
         self.assertEqual(len(resp.data), 1)
         self.assertEqual(resp.data[0]["titulo"], "Casa Ampla")
 
+    def test_filtro_por_bairro(self):
+        outro_bairro = Bairro.objects.create(
+            nome="Renascença",
+            cidade="São Luís",
+            zona="Norte",
+            ativo=True,
+        )
+        Imovel.objects.create(
+            titulo="Casa no Centro",
+            tipo=Imovel.Tipo.CASA,
+            finalidade=Imovel.Finalidade.VENDA,
+            preco="380000.00",
+            quartos=3,
+            area_m2="140.00",
+            bairro=self.bairro,
+        )
+        Imovel.objects.create(
+            titulo="Apartamento Renascença",
+            tipo=Imovel.Tipo.APARTAMENTO,
+            finalidade=Imovel.Finalidade.VENDA,
+            preco="520000.00",
+            quartos=2,
+            area_m2="85.00",
+            bairro=outro_bairro,
+        )
+
+        resp = self.client.get(f"{self.url_lista}?bairro={self.bairro.id}")
+        self.assertEqual(resp.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(resp.data), 1)
+        self.assertEqual(resp.data[0]["titulo"], "Casa no Centro")
+
+        resp_invalido = self.client.get(f"{self.url_lista}?bairro=abc")
+        self.assertEqual(resp_invalido.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(resp_invalido.data), 2)
+
     def test_atualizar_parcial_e_deletar_imovel(self):
         imovel = Imovel.objects.create(
             titulo="Apartamento Praia",
@@ -84,7 +119,7 @@ class ImovelAPITests(APITestCase):
     def test_criar_imovel_dados_invalidos_retorna_400(self):
         dados_invalidos = {
             "titulo": "Imóvel Inválido",
-            "tipo": "chacara",  # fora de choices
+            "tipo": "chacara",
             "finalidade": "venda",
             "preco": "-50.00",
             "quartos": -2,
@@ -97,6 +132,20 @@ class ImovelAPITests(APITestCase):
         self.assertIn("preco", resp.data)
         self.assertIn("quartos", resp.data)
         self.assertIn("area_m2", resp.data)
+
+    def test_criar_imovel_bairro_inexistente_retorna_400(self):
+        dados = {
+            "bairro": 99999,
+            "titulo": "Casa Invalida",
+            "tipo": "casa",
+            "finalidade": "venda",
+            "preco": "350000.00",
+            "quartos": 3,
+            "area_m2": "120.00",
+        }
+        resp = self.client.post(self.url_lista, dados, format="json")
+        self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("bairro", resp.data)
 
     def test_imovel_inexistente_retorna_404(self):
         url_inexistente = "/api/imoveis/99999/"
@@ -137,32 +186,13 @@ class ImovelAPITests(APITestCase):
         )
         url_acao = f"/api/imoveis/{imovel.id}/fechar_negocio/"
 
-        # Primeira chamada: fecha o negócio com sucesso (200 OK)
         resp_ok = self.client.post(url_acao)
         self.assertEqual(resp_ok.status_code, status.HTTP_200_OK)
         self.assertEqual(resp_ok.data["status"], Imovel.Status.FECHADO)
 
-        # Segunda chamada: negócio já fechado retorna conflito (409 Conflict)
         resp_conflito = self.client.post(url_acao)
         self.assertEqual(resp_conflito.status_code, status.HTTP_409_CONFLICT)
         self.assertIn("detail", resp_conflito.data)
-
-        resp_filtro = self.client.get(f"/api/imoveis/?bairro={self.bairro.id}")
-        self.assertEqual(resp_filtro.status_code, status.HTTP_200_OK)
-        self.assertEqual(len(resp_filtro.data), 1)
-
-    def test_criar_imovel_bairro_inexistente_retorna_400(self):
-        dados = {
-            "bairro": 99999,
-            "titulo": "Casa Invalida",
-            "tipo": "casa",
-            "finalidade": "venda",
-            "preco": "350000.00",
-            "quartos": 3,
-            "area_m2": "120.00",
-        }
-        resp = self.client.post("/api/imoveis/", dados, format="json")
-        self.assertEqual(resp.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_resumo_imoveis(self):
         Imovel.objects.create(

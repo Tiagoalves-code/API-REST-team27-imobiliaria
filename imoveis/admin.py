@@ -7,6 +7,7 @@ class ImovelAdmin(admin.ModelAdmin):
     list_display = (
         "id",
         "titulo",
+        "bairro",
         "tipo",
         "finalidade",
         "preco",
@@ -15,8 +16,9 @@ class ImovelAdmin(admin.ModelAdmin):
         "status",
         "criado_em",
     )
-    list_filter = ("tipo", "finalidade", "status", "criado_em")
-    search_fields = ("titulo",)
+    list_filter = ("tipo", "finalidade", "status", "bairro", "criado_em")
+    search_fields = ("titulo", "bairro__nome")
+
 
 @admin.register(Bairro)
 class BairroAdmin(admin.ModelAdmin):

@@ -1,15 +1,14 @@
-
-# Relatório de Modelagem - Sistema Imobiliário
-
 entidades = {
     "Imovel": [
+        "bairro",
         "titulo",
         "tipo",
         "finalidade",
         "preco",
         "quartos",
         "area_m2",
-        "status"
+        "status",
+        "criado_em"
     ],
     "Bairro": [
         "nome",
