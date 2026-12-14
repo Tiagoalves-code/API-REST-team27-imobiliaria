@@ -1,3 +1,4 @@
+
 from django.db import models
 
 
@@ -9,6 +10,8 @@ class Bairro(models.Model):
 
     class Meta:
         ordering = ["nome", "id"]
+        verbose_name = "Bairro"
+        verbose_name_plural = "Bairros"
 
     def __str__(self):
         return f"{self.nome} - {self.cidade}"
@@ -63,26 +66,25 @@ class Imovel(models.Model):
     )
     criado_em = models.DateTimeField(auto_now_add=True)
 
-
-    class Meta: # Definindo a classe Meta para fornecer metadados adicionais sobre o modelo Imovel.
-        verbose_name = 'Imóvel'
-        verbose_name_plural = 'Imóveis'
-        ordering = ['-criado_em', 'id']
-        constraints = [  # Regras garantidas também no banco de dados e no admin.
+    class Meta:
+        verbose_name = "Imóvel"
+        verbose_name_plural = "Imóveis"
+        ordering = ["-criado_em", "id"]
+        constraints = [
             models.CheckConstraint(
                 condition=models.Q(preco__gt=0),
-                name='imovel_preco_maior_que_zero',
-                violation_error_message='O preço deve ser maior que zero.',
+                name="imovel_preco_maior_que_zero",
+                violation_error_message="O preço deve ser maior que zero.",
             ),
             models.CheckConstraint(
                 condition=models.Q(area_m2__gt=0),
-                name='imovel_area_maior_que_zero',
-                violation_error_message='A área em m² deve ser maior que zero.',
+                name="imovel_area_maior_que_zero",
+                violation_error_message="A área em m² deve ser maior que zero.",
             ),
             models.CheckConstraint(
                 condition=models.Q(quartos__gte=0),
-                name='imovel_quartos_nao_negativo',
-                violation_error_message='A quantidade de quartos não pode ser negativa.',
+                name="imovel_quartos_nao_negativo",
+                violation_error_message="A quantidade de quartos não pode ser negativa.",
             ),
         ]
 
@@ -128,3 +130,4 @@ class Visita(models.Model):
 
     def __str__(self):
         return f"{self.codigo_visita} - {self.imovel.titulo} ({self.data_visita})"
+
